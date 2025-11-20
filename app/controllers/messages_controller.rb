@@ -35,7 +35,8 @@ class MessagesController < ApplicationController
         format.turbo_stream {
           render turbo_stream: [
             turbo_stream.update("new_message", partial: "messages/form", locals: { message: Message.new }),
-            turbo_stream.prepend("messages", partial: "messages/message", locals: { message: @message })
+            turbo_stream.prepend("messages", partial: "messages/message", locals: { message: @message }),
+            turbo_stream.update("counter", partial: "messages/counter", locals: { messages: Message.all })
           ]
         }
         format.html { redirect_to @message, notice: "Message was successfully created." }
@@ -82,7 +83,9 @@ class MessagesController < ApplicationController
     respond_to do |format|
       format.turbo_stream {
         render turbo_stream: [
-          turbo_stream.remove(@message)
+          turbo_stream.remove(@message),
+          turbo_stream.update("counter", partial: "messages/counter", locals: { messages: Message.all })
+
         ]
       }
       format.html { redirect_to messages_path, notice: "Message was successfully destroyed.", status: :see_other }
